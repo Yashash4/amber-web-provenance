@@ -68,7 +68,7 @@ class Extracted:
 
     def as_fact(self) -> dict:
         return {
-            "price": format(self.price, "f") if self.price is not None else None,
+            "price": _decimal_str(self.price),
             "currency": self.currency,
             "availability": self.availability,
             "gtin": self.gtin,
@@ -76,6 +76,15 @@ class Extracted:
             "source": self.source,
             "raw_signals": dict(self.raw_signals),
         }
+
+
+def _decimal_str(d: "Decimal | None") -> "str | None":
+    """Canonical decimal string for JSON serialisation, or None if absent.
+
+    Used by as_fact() methods across the capture layer to emit Decimal fields
+    as fixed-point strings (no scientific notation, no float drift).
+    """
+    return format(d, "f") if d is not None else None
 
 
 def _parse_decimal(value: object) -> Decimal | None:

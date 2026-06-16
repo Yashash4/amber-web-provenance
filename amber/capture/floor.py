@@ -30,6 +30,7 @@ from decimal import Decimal
 
 from amber.business import DEFAULT_ANNUAL_VOLUME_ASSUMPTION, dollarize_margin_leak
 from amber.capture import brightdata, extract, geoattr, identity, softblock, state, vat
+from amber.capture.extract import _decimal_str
 from amber.capture.record import CaptureRecord
 
 FACTS_SCHEMA = "amber/facts@2"
@@ -61,8 +62,8 @@ class PerCaptureFact:
             "state": self.state_result.as_fact(),
             "geo_attribution": self.attribution.as_fact(),
             "vat_rate": self.vat_rate.as_fact() if self.vat_rate else "VAT_RATE_UNAVAILABLE",
-            "price_gross": format(self.price_gross, "f") if self.price_gross is not None else None,
-            "price_net": format(self.price_net, "f") if self.price_net is not None else None,
+            "price_gross": _decimal_str(self.price_gross),
+            "price_net": _decimal_str(self.price_net),
         }
 
 
