@@ -25,3 +25,9 @@ samples/live_packet/** -text
 # PRIVATE key amber/keys/demo-signer.key is gitignored — never committed.)
 amber/keys/demo-signer.pub -text
 amber/keys/trusted_signers.txt -text
+
+# Committed, SHA-256-pinned TSA root certificate(s) for offline RFC-3161 anchor
+# verification, plus any binary anchor test fixtures (DER tokens). These are hashed
+# or parsed byte-for-byte, so EOL conversion would corrupt them: treat as binary.
+amber/keys/trusted_tsa/** -text
+tests/fixtures/anchor/** -text

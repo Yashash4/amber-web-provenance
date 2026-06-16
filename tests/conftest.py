@@ -9,9 +9,15 @@ is meaningful.
 from __future__ import annotations
 
 import json
+import os
+import sys
 from pathlib import Path
 
 import pytest
+
+# Make sibling test-helper modules (e.g. tests/_tsa.py) importable regardless of
+# pytest's import mode. conftest is always imported before the test modules.
+sys.path.insert(0, os.path.dirname(__file__))
 
 from amber.packet import CaptureInput, seal_packet
 from amber.signer import generate_keypair

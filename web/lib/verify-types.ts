@@ -30,4 +30,15 @@ export interface VerifyResult {
    * out-of-band via `--pubkey` (NOT read from inside the packet).
    */
   trustedPubkeys: string[];
+  /**
+   * The independent RFC-3161 time anchor, when the packet carries one and anchor
+   * verification ran. `null`/absent when there is no anchor. Parsed from the
+   * verifier's structured `anchor status/genTime/tsa` lines; never fabricated.
+   */
+  anchor?: {
+    status: string;
+    genTime: string | null;
+    tsaName: string | null;
+    detail: string;
+  } | null;
 }

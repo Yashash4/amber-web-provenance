@@ -28,14 +28,28 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# RFC-3161 independent time anchor (amber/anchor/). rfc3161-client is Apache-2.0
+# (the sigstore project) and builds on pyca cryptography, already a core dep. It is
+# imported LAZILY inside amber/anchor/ only, never by the Phase-1 signed-packet core,
+# so the core + the unit suite run without it. No GPL/LGPL/AGPL enters the imported
+# set: opentimestamps is LGPL and is therefore never imported (cited, not used).
+anchor = [
+    "rfc3161-client>=0.1",
+]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
+    # the anchor feature itself, so CI exercises its offline tests
+    "rfc3161-client>=0.1",
+    # test-only: mint RFC-3161 tokens in-process for the offline negative controls
+    # (rfc3161-client issues requests, not tokens). MIT-licensed, never shipped.
+    "asn1crypto>=1.5",
 ]
 
 [project.scripts]
 verify_packet = "amber.cli:main"
 seal_packet = "amber.cli:seal_main"
+anchor_packet = "amber.cli:anchor_main"
 amber-capture = "amber.capture_cli:main"
 amber-jury = "amber.jury.cli:main"
 amber-memory = "amber.memory.cli:main"
@@ -52,6 +66,8 @@ artifacts = [
     "amber/capture/data/*.crt",
     "amber/keys/*.pub",
     "amber/keys/*.txt",
+    # Committed, SHA-256-pinned TSA root cert(s) for OFFLINE RFC-3161 anchor verify.
+    "amber/keys/trusted_tsa/*.crt",
 ]
 
 [tool.pytest.ini_options]
