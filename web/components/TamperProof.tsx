@@ -107,6 +107,8 @@ export function TamperProof({ initialFacts }: { initialFacts: string }) {
 
       <VerdictBanner result={result} busy={busy} busyLabel={busyLabel} edited={edited} />
 
+      {result?.anchor ? <AnchorRow anchor={result.anchor} /> : null}
+
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Editor side. */}
         <div className="flex min-w-0 flex-col rounded-xl border border-white/10 bg-black/20 p-4">
@@ -216,6 +218,43 @@ function TrustCeremony({ pubkey }: { pubkey?: string }) {
         <code className="break-all text-amber/80">{key}</code>, not the repo&apos;s bundled allowlist.
         Edit the packet (or even its allowlist) and you still cannot forge a GREEN: the judge holds
         the key.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The independent TIME ANCHOR row. Shown only when the verifier reported an
+ * anchor (live full-stack path or a bundled anchored packet); renders nothing
+ * otherwise. The wording is bounded by what RFC-3161 proves: existence no later
+ * than the TSA's genTime. No "certified", no legal characterisation.
+ */
+function AnchorRow({ anchor }: { anchor: NonNullable<VerifyResult["anchor"]> }) {
+  const verified = anchor.status === "VERIFIED";
+  return (
+    <div className="flex items-start gap-3 rounded-lg border border-white/10 bg-black/20 px-4 py-2.5 text-[12px] text-white/60">
+      <span
+        className={`mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+          verified ? "bg-verified/15 text-verified" : "bg-white/10 text-white/55"
+        }`}
+      >
+        time anchor
+      </span>
+      <p className="leading-relaxed">
+        {verified && anchor.genTime ? (
+          <>
+            Signer attestation existed no later than{" "}
+            <code className="text-amber/80">{anchor.genTime}</code>
+            {anchor.tsaName ? (
+              <>
+                , asserted by TSA <code className="text-amber/80">{anchor.tsaName}</code>
+              </>
+            ) : null}{" "}
+            (RFC-3161, verified offline against a pinned TSA root).
+          </>
+        ) : (
+          <>{anchor.detail || `Time anchor ${anchor.status.toLowerCase()}.`}</>
+        )}
       </p>
     </div>
   );

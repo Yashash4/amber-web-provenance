@@ -20,19 +20,36 @@ export type { VerifyResult } from "./verify-types";
 function parseChecks(stdout: string): {
   checks: VerifyResult["checks"];
   brokenNode: string | null;
+  anchor: VerifyResult["anchor"];
 } {
   const checks: VerifyResult["checks"] = [];
   let brokenNode: string | null = null;
+  // Structured anchor lines emitted by verify_packet (not [OK]/[FAIL] checks).
+  let anchorStatus: string | null = null;
+  let anchorGenTime: string | null = null;
+  let anchorTsa: string | null = null;
+  let anchorDetail = "";
   for (const line of stdout.split(/\r?\n/)) {
     const m = line.match(/^\s*\[(OK\s*|FAIL)\]\s+([^:]+):\s*(.*)$/);
     if (m) {
       const ok = m[1].trim() === "OK";
-      checks.push({ node: m[2].trim(), ok, detail: m[3].trim() });
+      const node = m[2].trim();
+      checks.push({ node, ok, detail: m[3].trim() });
+      if (node === "anchor.json") anchorDetail = m[3].trim();
     }
     const broken = line.match(/^\s*broken at:\s*(.+)$/);
     if (broken) brokenNode = broken[1].trim();
+    const gt = line.match(/^\s*anchor genTime:\s*(.+)$/);
+    if (gt) anchorGenTime = gt[1].trim();
+    const tsa = line.match(/^\s*anchor tsa:\s*(.+)$/);
+    if (tsa) anchorTsa = tsa[1].trim();
+    const st = line.match(/^\s*anchor status:\s*(.+)$/);
+    if (st) anchorStatus = st[1].trim();
   }
-  return { checks, brokenNode };
+  const anchor = anchorStatus
+    ? { status: anchorStatus, genTime: anchorGenTime, tsaName: anchorTsa, detail: anchorDetail }
+    : null;
+  return { checks, brokenNode, anchor };
 }
 
 /**
@@ -84,7 +101,7 @@ export function runVerifier(packetDir: string): Promise<VerifyResult> {
     child.on("close", (code) => {
       const exitCode = code ?? -1;
       const rawOutput = stdout + (stderr ? `\n[stderr]\n${stderr}` : "");
-      const { checks, brokenNode } = parseChecks(stdout);
+      const { checks, brokenNode, anchor } = parseChecks(stdout);
       resolvePromise({
         // VERDICT = pure function of the real exit code. Never hardcoded.
         verdict: exitCode === 0 ? "VERIFIED" : "BROKEN",
@@ -94,6 +111,7 @@ export function runVerifier(packetDir: string): Promise<VerifyResult> {
         rawOutput,
         command,
         trustedPubkeys: trusted,
+        anchor,
       });
     });
   });
